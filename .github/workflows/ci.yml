@@ -1,0 +1,30 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master, development]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Verilator and Yosys
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y verilator yosys
+
+      - name: Lint RTL
+        run: make lint
+
+      - name: Run unit tests
+        run: make unit
+
+      - name: Run full verification matrix
+        run: make test-matrix
+
+      - name: Run Yosys synthesis check
+        run: make synth-yosys

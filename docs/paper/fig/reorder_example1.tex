@@ -1,0 +1,22 @@
+
+            \begin{tikzpicture}
+                \clip (-.1,-.6) rectangle (2.6,2.6);
+                \draw (0,0) rectangle (2.5,.5);
+            \foreach \i in {.5,1,...,2}{
+                \draw (\i,0) -- (\i,.5);
+            }
+            \foreach \i/\j/\k in {0/1/0,1/1/0,2/1/1,3/0/0,4/0/0}{
+                %\node at (\i*.5+.25,.75) {\j};
+                \ifthenelse{\k=1}{
+                    \fill[pattern=north east lines] (\i*.5,0) rectangle (\i*.5+.5,.5);
+                }{};
+            }
+            %\draw[pattern=north east lines] (1,2) rectangle (1.5,2.5);
+
+            \node at (1,1.5) (b) {head};
+            \node at (2,1.5) (e) {tail};
+            \draw [thick,->,shorten >=2pt] (b) .. controls +(0,-.5) and +(0,.5) .. (1.25,.5);
+            \draw [thick,->,shorten >=2pt] (e) .. controls +(0,-.5) and +(0,.5) .. (2.25,.5);
+            \draw [thick,->] (1.25,0) -- +(0,-.5);
+
+            \end{tikzpicture}

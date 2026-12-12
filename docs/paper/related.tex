@@ -1,0 +1,38 @@
+
+If a multi-port memory only requires a small amount of memory space, one can synthesize the multi-port memory using only FPGA logic resources, as seen in \cite{f-scratch:jones}. Otherwise, soft multi-port memories utilize the dual-port RAM blocks available on most FPGAs. A review of the research literature illustrates the four design strategies using dual-port RAM blocks: {\em multi-pumping}, {\em replication}, {\em LVT/XOR}, and {\em banking}.
+
+{\em Multi-pumping}, seen in \cite{f-scratch:manjikian,f-scratch:canis,f-scratch:yantir}, gains ports by using an internal clock and an external clock, with a clock speed of a constant multiple slower than the internal clock. This way the RAM block can process the requests of multiple ports. This approach limits the number of ports, as each added port decreases the maximum clock frequency (As seen in \figurename~\ref{fig:compfreq}).
+
+{\em Replication}, seen in \cite{f-scratch:fort,f-scratch:mousali,f-scratch:yiannacouras}, gains read-only ports by connecting the write ports of multiple RAM blocks together. This approach does not sacrifice clock speed or FPGA logic resources. However, each extra RAM block just provides one read-only port. Also, increasing the RAM blocks does not expand the storage space of the memory, since the data is explicitly replicated among the blocks.
+
+\begin{figure}
+    \input{fig/xor_memory.tex}
+    \caption{This XOR memory has 3 ports. $B_{in}$ and $B_{out}$ are part of the same port. Port $B$ controls the address of each BRAM's read port in $B_{column}$ and each BRAM's write port in $B_{row}$. Writing to memory using port $B$ requires reading from BRAMs in $B_{column}$ (except the one in $B_{row}$) as well as writing to the BRAMs in $B_{row}$. Reading from memory requires reading from all the BRAMs in $B_{column}$. Because the same read port on the BRAMs is used for reading and writing to the memory it is not possible to split port $B$ into a read-only port and a write-only port as it is with LVT.}
+    \label{fig:xor}
+\end{figure}
+
+{\em LVT/XOR}, seen in \cite{f-scratch:laforest,f-scratch:anjam,f-scratch:abdelhadi}, gains ports by using a quadratically growing number of RAM blocks. Live Value Table (LVT) is the first published paper using this method \cite{f-scratch:laforest}. An LVT-based memory with $M$ write port and $N$ read ports requires $M\times N$ RAM blocks. Similar to replication, Live Value Table connects the write ports of several RAM blocks. A write request writes to $N$ RAMs. A write on a different port writes to $N$ different RAMs. During a read $M$ RAM blocks are read from. The most recent of the $M$ values is valid and is outputted. The ``live value table" is a module that keeps track of the most recent values.
+
+The ``live value table'' module can be eliminated by using XORs. The idea is that by storing the new data XORed with the old data on other rows (eg. $new\oplus old_{0}\oplus old_{1}$) it is easy to extract to newest data during a read by XORing one value from each row (eg. $\left(new\oplus old_{0}\oplus old_{1}\right) \oplus old_{0} \oplus old_{1} = new$).
+
+We show an implementation, which we call bi-directional XOR memory. (Note that this is not exactly the same as the XOR memory in \cite{f-scratch:laforest2}.) The setup consists of $N\times N$ RAM blocks for $N$ bi-directional ports. We illustrate a 3 port bi-directional XOR memory in \figurename~\ref{fig:xor}. During a write, a port writes to all the RAM blocks in one row. During a read, a port reads from all the RAM blocks in one column. In order to read a value, all the output ports of the column corresponding to that port are XORed together. In order to write a value, all the output ports of the column corresponding to the port minus the RAM block on the (upper left to lower right) diagonal are XORed together with the (1-clock cycle delayed) incoming value. This value is written to all the RAM blocks on the row corresponding to that port. An example is shown in \figurename~\ref{fig:xor_example}. Because of the one clock cycle write delay, this means if we use read-after-write RAM blocks the behavior of the memory would be write-after-read. This can be rectified if needed using the same technique in \cite{f-scratch:laforest2}.
+
+The work presented in \cite{f-scratch:laforest2} has similarities to our approach. But, the main difference is the addition of the RAM blocks on the (upper left to lower right) diagonal that enable reading or writing on a port rather than only writing. If we wanted write-only ports we would eliminate the BRAMs on the diagonal. Also using the same approach in \cite{f-scratch:laforest2} additional columns can be added to create additional read-only ports.
+
+These approaches have the advantage of low latency and working at relatively high frequencies. A significant drawback is the resource usage, since the number of extra RAM blocks scales quadratically with the number of ports (as seen in \figurename~\ref{fig:compbram}). Another drawback, which this approach shares with replication, is that these added RAM blocks do not expand the storage space of the memory.
+
+
+\begin{figure}
+    \input{fig/xor_memory_example.tex}
+    \caption{In this XOR memory example 1111 is being written on port $B$. This results in $1000 \oplus 0011 \oplus 1111 = 0100$ being written on all the RAM blocks on $B_{row}$. The next time this address is read the result will be $1000 \oplus 0100 \oplus 0011 = 1111$.}
+    \label{fig:xor_example}
+\end{figure}
+
+{\em Banking}, seen in \cite{f-scratch:moscola,f-scratch:saghir,f-scratch:saghir2}, gains ports by adding RAM blocks to expand the memory. This is also the approach in this paper. This approach allows the memory to gain a full port and increase the memory space. However, multiple ports can not access the same RAM block (and therefore the unique memory space it holds) at the same time. Also, some type of network must route signals between the ports and the banks. These previous banking approaches do not buffer requests and therefore restrict the access of each port to a fraction of the memory space, explicitly segmenting each bank. By comparison, the work presented in this paper buffers and reorders messages, allowing unsegmented access to memory.
+
+\begin{figure}
+    \input{fig/compare_frequencies.tex}
+    \caption{Max frequency for XOR, multi-pumped and banked memory designs as the number of ports is varied. We used the results of our Omega memory in Table \ref{tbl:resources} for the banked memory.}
+    \label{fig:compfreq}
+\end{figure}
+
