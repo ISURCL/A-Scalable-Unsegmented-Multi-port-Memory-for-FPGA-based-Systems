@@ -3,12 +3,12 @@
 [![CI](../../actions/workflows/ci.yml/badge.svg)](../../actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 
-Self-contained, synthesizable Verilog-2005 implementations of the two banked, unsegmented multi-port memory architectures presented in *"A Scalable Unsegmented Multi-port Memory for FPGA-based Systems"* (Reconfigurable Computing Laboratory, Iowa State University):
+Self-contained, synthesizable SystemVerilog (IEEE 1800) implementations of the two banked, unsegmented multi-port memory architectures presented in *"A Scalable Unsegmented Multi-port Memory for FPGA-based Systems"* (Reconfigurable Computing Laboratory, Iowa State University):
 
-1. **Omega Multi-port Memory** (`rtl/omega_multi_port_memory.v`) — uses per-port Linked List FIFOs and pipelined Omega multistage interconnect networks (`O(N log N)` logic scaling; scales up to 256 ports / 1 MB on Virtex-7 V2000T).
-2. **Fully-connected Multi-port Memory** (`rtl/fully_connected_multi_port_memory.v`) — uses fully-connected crossbar networks with round-robin arbiters (`O(N^2)` logic scaling; higher throughput under uneven traffic and lower latency for smaller port counts, recommended below 16 ports).
+1. **Omega Multi-port Memory** (`rtl/omega_multi_port_memory.sv`) — uses per-port Linked List FIFOs and pipelined Omega multistage interconnect networks (`O(N log N)` logic scaling; scales up to 256 ports / 1 MB on Virtex-7 V2000T).
+2. **Fully-connected Multi-port Memory** (`rtl/fully_connected_multi_port_memory.sv`) — uses fully-connected crossbar networks with round-robin arbiters (`O(N^2)` logic scaling; higher throughput under uneven traffic and lower latency for smaller port counts, recommended below 16 ports).
 
-Both cores share an identical top-level port interface, expose a flat unsegmented address space via low-bit bank interleaving, buffer requests to resolve bank contention, and reorder read responses per port so reads return strictly in issue order.
+Both cores share an identical top-level SystemVerilog interface with 2D packed port arrays, expose a flat unsegmented address space via low-bit bank interleaving, buffer requests to resolve bank contention, and reorder read responses per port so reads return strictly in issue order.
 
 ---
 
@@ -29,7 +29,7 @@ Both cores share an identical top-level port interface, expose a flat unsegmente
 
 ### Prerequisites
 
-- **Simulation**: [Verilator](https://www.veripool.org/verilator/) (`>= 5.0`, default) or [Icarus Verilog](https://steveicarus.github.io/iverilog/) (`SIM=iverilog`)
+- **Simulation & Linting**: [Verilator](https://www.veripool.org/verilator/) (`>= 5.0`)
 - **Open-source elaboration/synthesis check**: [Yosys](https://yosyshq.net/yosys/)
 - **FPGA synthesis (optional)**: Xilinx Vivado
 
@@ -57,9 +57,6 @@ make synth-yosys
 # Out-of-context Xilinx Vivado synthesis (defaults to xc7a200tfbg676-2; pass PART=xc7v2000tflg1925-2 for Virtex-7)
 make synth-vivado TOP=omega_multi_port_memory PORTS=8
 make synth-vivado TOP=fully_connected_multi_port_memory PORTS=8
-
-# Use Icarus Verilog instead of Verilator
-make test SIM=iverilog
 ```
 
 ---
@@ -68,28 +65,28 @@ make test SIM=iverilog
 
 ```text
 .
-├── rtl/                                     # Self-contained synthesizable Verilog-2005 cores
-│   ├── omega_multi_port_memory.v            # Omega-network multi-port memory top-level
-│   ├── fully_connected_multi_port_memory.v  # Crossbar-based multi-port memory top-level
-│   ├── linked_list_fifo.v                   # Shared-RAM multi-color FIFO (with synchronous reset FSM)
-│   ├── omega_network_ff.v                   # Pipelined Omega multistage interconnect network
-│   ├── basic_switch_ff.v                    # 2-cycle pipelined 2x2 Banyan switch
-│   ├── cross_bar.v                          # N-to-N crossbar built from N arbiters
-│   ├── arbiter.v                            # N-to-1 round-robin arbiter with per-lane std_fifo
-│   ├── std_fifo.v                           # Synchronous circular FIFO
-│   ├── reorder_queue.v                      # Per-port read-response reordering buffer
-│   └── simple_ram.v                         # Synchronous single-port block RAM model
+├── rtl/                                      # Self-contained synthesizable SystemVerilog cores
+│   ├── omega_multi_port_memory.sv            # Omega-network multi-port memory top-level
+│   ├── fully_connected_multi_port_memory.sv  # Crossbar-based multi-port memory top-level
+│   ├── linked_list_fifo.sv                   # Shared-RAM multi-color FIFO (with synchronous reset FSM)
+│   ├── omega_network_ff.sv                   # Pipelined Omega multistage interconnect network
+│   ├── basic_switch_ff.sv                    # 2-cycle pipelined 2x2 Banyan switch
+│   ├── cross_bar.sv                          # N-to-N crossbar built from N arbiters
+│   ├── arbiter.sv                            # N-to-1 round-robin arbiter with per-lane std_fifo
+│   ├── std_fifo.sv                           # Synchronous circular FIFO
+│   ├── reorder_queue.sv                      # Per-port read-response reordering buffer
+│   └── simple_ram.sv                         # Synchronous single-port block RAM model
 ├── tb/
-│   ├── multi_port_memory_tb.v               # Self-checking functional test suite (both cores)
-│   ├── multi_port_memory_bench.v            # Paper benchmark suite (throughput & drain latency)
-│   ├── multi_port_memory_gold.v             # Reference behavioral multi-port memory model
-│   └── unit/                                # Unit tests for every RTL submodule
+│   ├── multi_port_memory_tb.sv               # Self-checking functional test suite (both cores)
+│   ├── multi_port_memory_bench.sv            # Paper benchmark suite (throughput & drain latency)
+│   ├── multi_port_memory_gold.sv             # Reference behavioral multi-port memory model
+│   └── unit/                                 # Unit tests for every RTL submodule
 ├── synth/
-│   ├── vivado.tcl                           # Parameterized out-of-context Vivado synthesis
-│   ├── constraints.xdc                      # 250 MHz (4.0 ns) clock constraint
-│   └── yosys.ys                             # Yosys elaboration & assertion check
-├── docs/                                    # Architecture and scaling diagrams
-├── .github/workflows/ci.yml                 # Automated lint, unit, matrix, and Yosys CI
+│   ├── vivado.tcl                            # Parameterized out-of-context Vivado synthesis
+│   ├── constraints.xdc                       # 250 MHz (4.0 ns) clock constraint
+│   └── yosys.ys                              # Yosys elaboration & assertion check
+├── docs/                                     # Architecture and scaling diagrams
+├── .github/workflows/ci.yml                  # Automated lint, unit, matrix, and Yosys CI
 └── Makefile
 ```
 
@@ -151,7 +148,7 @@ Requests enter `send_cross_bar`, which contains `PORTS` independent `PORTS`-to-1
 
 ## Interface & Integration Guide
 
-Both `omega_multi_port_memory` and `fully_connected_multi_port_memory` share the exact same parameters (except `FIFO_DEPTH` default) and port interface.
+Both `omega_multi_port_memory` and `fully_connected_multi_port_memory` share the exact same parameters (except `FIFO_DEPTH` default) and SystemVerilog port interface.
 
 ### Parameters
 
@@ -167,38 +164,43 @@ Derived local parameters:
 - `DEPTH = FRAGMENT_DEPTH * PORTS`
 - `ADDR_WIDTH = $clog2(DEPTH)`
 
-### Ports (LSB-First Packed Buses)
+### Ports (2D Packed Arrays)
 
-All multi-port buses are packed **LSB-first**: port `p` (`0 <= p < PORTS`) occupies bit `p` on 1-bit-per-port vectors and slice `[p*W +: W]` on `W`-bit-per-port packed buses.
+Multi-port data and address buses use SystemVerilog 2D packed arrays so port `p` (`0 <= p < PORTS`) is indexed directly as `d[p]`, `q[p]`, and `addr[p]`.
 
-| Port | Direction | Width | Description |
+| Port | Direction | Type | Description |
 | --- | --- | --- | --- |
-| `clk` | `input` | `1` | Rising-edge system clock. |
-| `rst` | `input` | `1` | Active-high synchronous reset. Hold high for at least 2 clock cycles; `full` stays asserted while internal RAMs initialize. |
-| `rd_en` | `input` | `PORTS` | Read request enable for port `p` (`rd_en[p]`). Must not be asserted when `full[p]` is high, or simultaneously with `wr_en[p]`. |
-| `wr_en` | `input` | `PORTS` | Write request enable for port `p` (`wr_en[p]`). Must not be asserted when `full[p]` is high, or simultaneously with `rd_en[p]`. |
-| `addr` | `input` | `PORTS * ADDR_WIDTH` | Address for port `p` at `addr[p*ADDR_WIDTH +: ADDR_WIDTH]`. |
-| `d` | `input` | `PORTS * WIDTH` | Write data for port `p` at `d[p*WIDTH +: WIDTH]`. |
-| `full` | `output` | `PORTS` | Backpressure indicator (`full[p]`). Asserted during reset initialization and whenever port `p` cannot accept a new request. |
-| `stall` | `input` | `PORTS` | Downstream output backpressure (`stall[p]`). Asserting `stall[p]` pauses popping read responses from port `p`'s reorder queue. |
-| `valid` | `output` | `PORTS` | Read response valid pulse (`valid[p]`), qualifying `q[p*WIDTH +: WIDTH]`. |
-| `q` | `output` | `PORTS * WIDTH` | Read response data for port `p` at `q[p*WIDTH +: WIDTH]`. |
+| `clk` | `input` | `logic` | Rising-edge system clock. |
+| `rst` | `input` | `logic` | Active-high synchronous reset. Hold high for at least 2 clock cycles; `full` stays asserted while internal RAMs initialize. |
+| `rd_en` | `input` | `logic [PORTS-1:0]` | Read request enable for port `p` (`rd_en[p]`). Must not be asserted when `full[p]` is high, or simultaneously with `wr_en[p]`. |
+| `wr_en` | `input` | `logic [PORTS-1:0]` | Write request enable for port `p` (`wr_en[p]`). Must not be asserted when `full[p]` is high, or simultaneously with `rd_en[p]`. |
+| `addr` | `input` | `logic [PORTS-1:0][ADDR_WIDTH-1:0]` | Address for port `p` (`addr[p]`). |
+| `d` | `input` | `logic [PORTS-1:0][WIDTH-1:0]` | Write data for port `p` (`d[p]`). |
+| `full` | `output` | `logic [PORTS-1:0]` | Backpressure indicator (`full[p]`). Asserted during reset initialization and whenever port `p` cannot accept a new request. |
+| `stall` | `input` | `logic [PORTS-1:0]` | Downstream output backpressure (`stall[p]`). Asserting `stall[p]` pauses popping read responses from port `p`'s reorder queue. |
+| `valid` | `output` | `logic [PORTS-1:0]` | Read response valid pulse (`valid[p]`), qualifying `q[p]`. |
+| `q` | `output` | `logic [PORTS-1:0][WIDTH-1:0]` | Read response data for port `p` (`q[p]`). |
 
 ### Handshake & Semantics
 
-- **Reset initialization**: After `rst` is deasserted, `reorder_queue` (and `linked_list_fifo` in the Omega core) sweep their internal pointer/occupancy RAMs (`~2 * max(REORDER_DEPTH, FIFO_DEPTH)` cycles). Wait until `full == {PORTS{1'b0}}` before issuing requests.
+- **Reset initialization**: After `rst` is deasserted, `reorder_queue` (and `linked_list_fifo` in the Omega core) sweep their internal pointer/occupancy RAMs (`~2 * max(REORDER_DEPTH, FIFO_DEPTH)` cycles). Wait until `full == '0` before issuing requests.
 - **Per-port ordering**: Read responses on any single port `p` are guaranteed to return in strict issue order. Read-after-write (RAW) from the *same* port to the *same* address is preserved because requests to the same bank traverse the same FIFO/arbiter lane in order.
 - **No cross-port memory coherence**: Because buffering and routing introduce variable multi-cycle latency across different ports/banks, simultaneous or back-to-back writes and reads across *different* ports to the same address are **not** ordered against each other. Applications requiring cross-port synchronization should drain/fence or partition addresses externally.
 
 ### Instantiation Example
 
-```verilog
-localparam PORTS          = 8;
-localparam WIDTH          = 64;
-localparam FRAGMENT_DEPTH = 512;
-localparam REORDER_DEPTH  = 64;
-localparam FIFO_DEPTH     = 64;
-localparam ADDR_WIDTH     = $clog2(PORTS * FRAGMENT_DEPTH);
+```systemverilog
+localparam int PORTS          = 8;
+localparam int WIDTH          = 64;
+localparam int FRAGMENT_DEPTH = 512;
+localparam int REORDER_DEPTH  = 64;
+localparam int FIFO_DEPTH     = 64;
+localparam int ADDR_WIDTH     = $clog2(PORTS * FRAGMENT_DEPTH);
+
+logic                             rst, clk;
+logic [PORTS-1:0]                 rd_en, wr_en, stall, valid, full;
+logic [PORTS-1:0][WIDTH-1:0]      d, q;
+logic [PORTS-1:0][ADDR_WIDTH-1:0] addr;
 
 omega_multi_port_memory #(
     .PORTS          (PORTS),

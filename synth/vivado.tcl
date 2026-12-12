@@ -14,19 +14,19 @@ set out_dir        [expr {$argc > 7 ? [lindex $argv 7] : "./build/vivado"}]
 
 file mkdir $out_dir
 
-read_verilog rtl/simple_ram.v
-read_verilog rtl/reorder_queue.v
+read_verilog -sv rtl/simple_ram.sv
+read_verilog -sv rtl/reorder_queue.sv
 
 if {$top eq "omega_multi_port_memory"} {
-    read_verilog rtl/basic_switch_ff.v
-    read_verilog rtl/omega_network_ff.v
-    read_verilog rtl/linked_list_fifo.v
-    read_verilog rtl/omega_multi_port_memory.v
+    read_verilog -sv rtl/basic_switch_ff.sv
+    read_verilog -sv rtl/omega_network_ff.sv
+    read_verilog -sv rtl/linked_list_fifo.sv
+    read_verilog -sv rtl/omega_multi_port_memory.sv
 } elseif {$top eq "fully_connected_multi_port_memory"} {
-    read_verilog rtl/std_fifo.v
-    read_verilog rtl/arbiter.v
-    read_verilog rtl/cross_bar.v
-    read_verilog rtl/fully_connected_multi_port_memory.v
+    read_verilog -sv rtl/std_fifo.sv
+    read_verilog -sv rtl/arbiter.sv
+    read_verilog -sv rtl/cross_bar.sv
+    read_verilog -sv rtl/fully_connected_multi_port_memory.sv
 } else {
     error "Unknown top module '$top'. Expected omega_multi_port_memory or fully_connected_multi_port_memory."
 }
