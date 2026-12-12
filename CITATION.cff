@@ -1,0 +1,34 @@
+cff-version: 1.2.0
+message: "If you use this software or architecture in your research, please cite the accompanying paper."
+title: "A Scalable Unsegmented Multi-port Memory for FPGA-based Systems"
+type: software
+authors:
+  - family-names: Townsend
+    given-names: Kevin R.
+license: Apache-2.0
+repository-code: "https://github.com/kevintownsend/A-Scalable-Unsegmented-Multi-port-Memory-for-FPGA-based-Systems"
+keywords:
+  - fpga
+  - systemverilog
+  - multi-port-memory
+  - omega-network
+  - crossbar
+  - reconfigurable-computing
+preferred-citation:
+  type: article
+  title: "A Scalable Unsegmented Multi-port Memory for FPGA-based Systems"
+  authors:
+    - family-names: Townsend
+      given-names: Kevin R.
+      affiliation: "Reconfigurable Computing Laboratory, Iowa State University"
+    - family-names: Attia
+      given-names: Osama G.
+      affiliation: "Reconfigurable Computing Laboratory, Iowa State University"
+    - family-names: Jones
+      given-names: Phillip H.
+      affiliation: "Reconfigurable Computing Laboratory, Iowa State University"
+    - family-names: Zambreno
+      given-names: Joseph
+      affiliation: "Reconfigurable Computing Laboratory, Iowa State University"
+  journal: "International Journal of Reconfigurable Computing"
+  year: 2015
