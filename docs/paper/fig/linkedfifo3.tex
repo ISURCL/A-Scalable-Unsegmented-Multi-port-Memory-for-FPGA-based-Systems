@@ -1,0 +1,58 @@
+\begin{tikzpicture}
+\fill [red!50] (0,-1.0) rectangle (.2,-0.666666666667);
+\fill [red!50] (-.5,-1.0) rectangle (0,-0.666666666667);
+\fill [green!50] (0,-2.0) rectangle (.2,-1.66666666667);
+\fill [pattern=north east lines,preaction={fill,green!50}] (-.5,-2.0) rectangle (0,-1.66666666667);
+\fill [green!50] (0,-0.666666666667) rectangle (.2,-0.333333333333);
+\fill [pattern=north east lines,preaction={fill,green!50}] (-.5,-0.666666666667) rectangle (0,-0.333333333333);
+\fill [green!50] (0,-0.333333333333) rectangle (.2,-1.66533453694e-16);
+\fill [pattern=north east lines,preaction={fill,green!50}] (-.5,-0.333333333333) rectangle (0,-1.66533453694e-16);
+\fill [green!50] (0,0.0) rectangle (.2,0.333333333333);
+\fill [pattern=north east lines,preaction={fill,green!50}] (-.5,0.0) rectangle (0,0.333333333333);
+\fill [green!50] (0,0.333333333333) rectangle (.2,0.666666666667);
+\fill [green!50] (-.5,0.333333333333) rectangle (0,0.666666666667);
+\fill [blue!50] (0,-1.33333333333) rectangle (.2,-1.0);
+\fill [blue!50] (-.5,-1.33333333333) rectangle (0,-1.0);
+
+
+        \draw (-.5,-2) rectangle (0,2);
+        \draw (0,-2) rectangle (.2,2);
+        \foreach \i in {-1.667,-1.333,...,2}{
+            \draw (-.5,\i) -- (.2,\i);
+        }
+        \node (f) at (-1.7,2.0) {free};
+\draw[thick,>=stealth',->,shorten >=2pt] (f.east) .. controls (-1,2.0) and (-1,-1.5) .. (-.5,-1.50033333333);
+\draw [>=stealth',->,shorten >=2pt] (.1,-1.45) .. controls (1,-1.45) and (1,0.783333333333) .. (.2,0.783333333333);
+\draw [>=stealth',->,shorten >=2pt] (.1,0.883333333333) .. controls (1,0.883333333333) and (1,1.11666666667) .. (.2,1.11666666667);
+\draw [>=stealth',->,shorten >=2pt] (.1,1.21666666667) .. controls (1,1.21666666667) and (1,1.45) .. (.2,1.45);
+\draw [>=stealth',->,shorten >=2pt] (.1,1.55) .. controls (1,1.55) and (1,1.78333333333) .. (.2,1.78333333333);
+\draw [>=stealth',->,shorten >=2pt] (.1,1.88333333333) .. controls (1,1.88333333333) and (1,2.11666666667) .. (.2,2.11666666667);
+\draw [thick,>=stealth',->,shorten >=2pt] (-1.5,-1.8) .. controls (-1,-1.8) and (-1,-0.834666666667) .. (-.5,-0.834666666667);
+\draw [thick,>=stealth',->,shorten >=2pt] (-1.5,0.6) .. controls (-1,0.6) and (-1,-0.834666666667) .. (-.5,-0.834666666667);
+\draw [thick,>=stealth',->,shorten >=2pt] (-1.5,-1.4) .. controls (-1,-1.4) and (-1,-1.83366666667) .. (-.5,-1.83366666667);
+\draw [thick,>=stealth',->,shorten >=2pt] (-1.5,1.0) .. controls (-1,1.0) and (-1,0.497333333333) .. (-.5,0.497333333333);
+\draw [>=stealth',->,shorten >=2pt] (.1,-1.78333333333) .. controls (1,-1.78333333333) and (1,-0.55) .. (.2,-0.55);
+\draw [>=stealth',->,shorten >=2pt] (.1,-0.45) .. controls (1,-0.45) and (1,-0.216666666667) .. (.2,-0.216666666667);
+\draw [>=stealth',->,shorten >=2pt] (.1,-0.116666666667) .. controls (1,-0.116666666667) and (1,0.116666666667) .. (.2,0.116666666667);
+\draw [>=stealth',->,shorten >=2pt] (.1,0.216666666667) .. controls (1,0.216666666667) and (1,0.45) .. (.2,0.45);
+\draw [thick,>=stealth',->,shorten >=2pt] (-1.5,-1.0) .. controls (-1,-1.0) and (-1,-1.16766666667) .. (-.5,-1.16766666667);
+\draw [thick,>=stealth',->,shorten >=2pt] (-1.5,1.4) .. controls (-1,1.4) and (-1,-1.16766666667) .. (-.5,-1.16766666667);
+
+        \node at (-2.5,-1)[rotate=90]{head};
+        \node at (-2.5,1)[rotate=90]{tail};
+        \fill [red!50] (-2,-2) rectangle (-1.5,-1.6);
+        \fill [green!50] (-2,-1.6) rectangle (-1.5,-1.2);
+        \fill [blue!50] (-2,-1.2) rectangle (-1.5,-.8);
+        
+
+        \fill [red!50] (-2,.4) rectangle (-1.5,.8);
+        \fill [green!50] (-2,.8) rectangle (-1.5,1.2);
+        \fill [blue!50] (-2,1.2) rectangle (-1.5,1.6);
+        
+
+        \draw (-2,-2) rectangle (-1.5, -.8);
+        \draw (-2,.4) rectangle (-1.5, 1.6);
+        \foreach \i in {-1.6,-1.2,-.8,.8,1.2,1.6}{
+            \draw (-2,\i) -- (-1.5,\i);
+        }
+        \end{tikzpicture}
