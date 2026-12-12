@@ -1,0 +1,55 @@
+
+    \begin{tikzpicture}[xscale=.19,yscale=.07]
+        \tikzstyle{blueSquare}=[draw, rectangle, fill=blue, inner sep =2.5pt];
+        \tikzstyle{redCircle}=[draw, circle, fill=red, inner sep =2.1pt];
+        \tikzstyle{greenDiamond}=[draw, diamond, fill=green!70!black, inner sep =1.8pt];
+        \tikzstyle{blackTriangle}=[draw, regular polygon, regular polygon sides=3, fill=black, inner sep =1.6pt];
+        \draw [->] (0,0) -- (40,0);
+        \draw [->] (0,0) -- (0,100);
+        \foreach \i in {4,8,16,32}{
+            \draw (\i,1) -- (\i,-1)node[anchor=20,rotate=60]{\i};
+        }
+        \foreach \y in {20,40,...,80}{
+            \FPeval{\v}{round(\y*2.5:0)};
+            \draw (.4,\y) -- (-.4,\y)node[anchor=south,rotate=90]{\v K};
+        }
+        \node at (20, -10) {Ports};
+        \node at (-4,50) [rotate=90]{LUTs/Registers};
+\foreach \xa/\ya/\xb/\yb in {4/4.1/8/14.0,8/14.0/16/50.0,16/50.0/32/190.0}{
+    \draw [thick, red] (\xa,\ya/2.5) -- (\xb,\yb/2.5);
+}
+\foreach \xa/\ya/\xb/\yb in {4/5.7/8/18.0,8/18.0/16/61.0,16/61.0/32/241.0}{
+    \draw [thick, blue] (\xa,\ya/2.5) -- (\xb,\yb/2.5);
+}
+\foreach \xa/\ya/\xb/\yb in {4/3.1/8/8.5,8/8.5/16/22.1,16/22.1/32/52.7}{
+    \draw [thick, black] (\xa,\ya/2.5) -- (\xb,\yb/2.5);
+}
+\foreach \xa/\ya/\xb/\yb in {4/4.9/8/10.9,8/10.9/16/24.0,16/24.0/32/53.0}{
+    \draw [thick, green!70!black] (\xa,\ya/2.5) -- (\xb,\yb/2.5);
+}
+\foreach \x/\y/\a in {4/4.1/18,8/14.0/15,16/50.0/0,32/190.0/0}{
+    \FPeval{\ys}{round(\y:0)}
+    \node[redCircle] at (\x,\y/2.5) [label={[inner sep=0,xshift=3pt,red, fill=white, yshift=\a pt]0:\small \ys K}] {};
+    %\node[draw,fill=red,circle,inner sep=1.5pt] at (\x,\y/2.5) [label={[inner sep=0,xshift=3pt,red, fill=white, yshift=\a pt]0:\small \ys K}] {};
+}
+\foreach \x/\y/\a in {4/5.7/25,8/18.0/20,16/61.0/0,32/241.0/0}{
+    \FPeval{\ys}{round(\y:0)}
+    \node[blueSquare] at (\x,\y/2.5) [label={[inner sep=0,xshift=3pt,blue, fill=white,yshift=\a pt]0:\small \ys K}] {};
+    %\node[draw,fill=blue,inner sep=1.5pt] at (\x,\y/2.5) [label={[inner sep=0,xshift=3pt,blue, fill=white,yshift=\a pt]0:\small \ys K}] {};
+}
+\foreach \x/\y/\a in {4/3.1/0,8/8.5/0,16/22.1/0,32/52.7/0}{
+    \FPeval{\ys}{round(\y:0)}
+    %\node[draw,regular polygon, regular polygon sides=3,fill=black,inner sep=1.5pt] at (\x,\y/2.5) [label={[inner sep=0,xshift=3pt,black, fill=white,yshift=\a pt]0:\small \ys K}] {};
+    \node[blackTriangle] at (\x,\y/2.5) [label={[inner sep=0,xshift=3pt,black, fill=white,yshift=\a pt]0:\small \ys K}] {};
+}
+\foreach \x/\y/\a in {4/4.9/8,8/10.9/8,16/24.0/8,32/53.0/8}{
+    \FPeval{\ys}{round(\y:0)}
+    \node[greenDiamond] at (\x,\y/2.5) [label={[inner sep=0,xshift=3pt,green!70!black, fill=white,yshift=\a pt]0:\small \ys K}] {};
+    %\node[draw,diamond,fill=green,inner sep=1.5pt] at (\x,\y/2.5) [label={[inner sep=0,xshift=3pt,green, fill=white,yshift=\a pt]0:\small \ys K}] {};
+}
+
+        \node at (15,90) []{\shortstack[l]{\tikz \node[blueSquare] at (0,0) {}; Fully-connected LUTs\\
+                                            \tikz \node[redCircle] at (0,0) {}; Fully-connected Registers\\
+                                            \tikz \node[greenDiamond] at (0,0) {}; Omega LUTs\\
+                                            \tikz \node[blackTriangle] at (0,0) {}; Omega Registers}};
+    \end{tikzpicture}

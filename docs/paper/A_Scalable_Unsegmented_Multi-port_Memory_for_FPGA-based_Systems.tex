@@ -1,0 +1,66 @@
+\documentclass[conference]{IEEEtran}
+\usepackage[table]{xcolor}
+\usepackage{epstopdf}
+\usepackage{tikz}
+\usetikzlibrary{positioning,shapes,arrows,calc,patterns, snakes}
+\usepackage{ifthen}
+\usepackage{threeparttable}
+\usepackage{fp}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{multirow}
+\usepackage{afterpage}
+\usepackage{balance}
+\usepackage{cite}
+\usepackage{float}
+
+\begin{document}
+\title{A Scalable Unsegmented Multi-port Memory for FPGA-based Systems}
+
+\author{
+	\IEEEauthorblockN{Kevin R. Townsend, Osama G. Attia, Phillip H. Jones, Joseph Zambreno}
+	\IEEEauthorblockA{Reconfigurable Computing Laboratory\\
+	Department of Electrical and Computer Engineering\\
+	Iowa State University\\
+	Ames, IA, USA\\
+\{ktown, ogamal, phjones, zambreno\}@iastate.edu}
+}
+
+\maketitle
+\begin{abstract}
+    \input{abstract.tex}
+\end{abstract}
+%\category{B.3.2}{Memory Structures}{Design Style}[Shared Memory]
+%
+%\terms{Design Performance}
+%\begin{keywords}
+%    FPGA, memory, multi-port, parallel, shared memory
+%\end{keywords}
+\section{Introduction}
+\input{intro.tex}
+\section{Related Work}
+\label{sec:relatedwork}
+\input{related.tex}
+\section{Architecture}
+\label{sec:architecture}
+\input{architecture.tex}
+\section{Evaluation Methodology}
+\label{sec:evaluation}
+\input{evaluation.tex}
+\section{Results and Analysis}
+\label{sec:analysis}
+\input{analysis.tex}
+\section{Conclusions and Future Work}
+\label{sec:conclusion}
+\input{conclusion.tex}
+%\subsection{Future Work}
+%\label{sec:future}
+\input{future.tex}
+%\enlargethispage{-3in}
+\section*{Acknowledgments}
+This work is supported in part by the National Science Foundation ({NSF}) under the awards CNS-1116810 and CCF-1149539.
+%\nocite{*}
+\balance
+\bibliographystyle{IEEEtran}
+\bibliography{RCLfull,IEEEfull,references}
+\end{document}

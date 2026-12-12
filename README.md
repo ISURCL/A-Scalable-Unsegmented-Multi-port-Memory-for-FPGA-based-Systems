@@ -3,7 +3,7 @@
 [![CI](../../actions/workflows/ci.yml/badge.svg)](../../actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 
-Self-contained, synthesizable SystemVerilog (IEEE 1800) implementations of the two banked, unsegmented multi-port memory architectures presented in *"A Scalable Unsegmented Multi-port Memory for FPGA-based Systems"* (Reconfigurable Computing Laboratory, Iowa State University):
+Self-contained, synthesizable SystemVerilog (IEEE 1800) implementations of the two banked, unsegmented multi-port memory architectures presented in [*"A Scalable Unsegmented Multi-port Memory for FPGA-based Systems"*](./docs/paper/A_Scalable_Unsegmented_Multi-port_Memory_for_FPGA-based_Systems.pdf) (Reconfigurable Computing Laboratory, Iowa State University):
 
 1. **Omega Multi-port Memory** (`rtl/omega_multi_port_memory.sv`) — uses per-port Linked List FIFOs and pipelined Omega multistage interconnect networks (`O(N log N)` logic scaling; scales up to 256 ports / 1 MB on Virtex-7 V2000T).
 2. **Fully-connected Multi-port Memory** (`rtl/fully_connected_multi_port_memory.sv`) — uses fully-connected crossbar networks with round-robin arbiters (`O(N^2)` logic scaling; higher throughput under uneven traffic and lower latency for smaller port counts, recommended below 16 ports).
@@ -57,6 +57,9 @@ make synth-yosys
 # Out-of-context Xilinx Vivado synthesis (defaults to xc7a200tfbg676-2; pass PART=xc7v2000tflg1925-2 for Virtex-7)
 make synth-vivado TOP=omega_multi_port_memory PORTS=8
 make synth-vivado TOP=fully_connected_multi_port_memory PORTS=8
+
+# Build the paper PDF from LaTeX sources in docs/paper/ (requires pdflatex + bibtex)
+make paper
 ```
 
 ---
@@ -85,7 +88,8 @@ make synth-vivado TOP=fully_connected_multi_port_memory PORTS=8
 │   ├── vivado.tcl                            # Parameterized out-of-context Vivado synthesis
 │   ├── constraints.xdc                       # 250 MHz (4.0 ns) clock constraint
 │   └── yosys.ys                              # Yosys elaboration & assertion check
-├── docs/                                     # Architecture and scaling diagrams
+├── docs/                                     # Architecture diagrams, scaling plots, and paper sources
+│   └── paper/                                # LaTeX sources, TikZ figures, Makefile, and built PDF
 ├── .github/workflows/ci.yml                  # Automated lint, unit, matrix, and Yosys CI
 └── Makefile
 ```

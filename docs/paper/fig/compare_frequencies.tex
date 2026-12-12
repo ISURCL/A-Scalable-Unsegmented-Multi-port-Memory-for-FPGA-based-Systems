@@ -1,0 +1,45 @@
+
+    \begin{tikzpicture}[xscale=.19,yscale=.018]
+        \tikzstyle{blueSquare}=[draw, rectangle, fill=blue, inner sep =2.5pt];
+        \tikzstyle{redCircle}=[draw, circle, fill=red, inner sep =2.1pt];
+        \tikzstyle{greenDiamond}=[draw, diamond, fill=green!70!black, inner sep =1.8pt];
+        \tikzstyle{blackTriangle}=[draw, regular polygon, regular polygon sides=3, fill=black, inner sep =1.6pt];
+        \draw [->] (0,0) -- (40,0);
+        \draw [->] (0,0) -- (0,310);
+        \foreach \i in {4,8,16,32}{
+            \draw (\i,3) -- (\i,-3)node[anchor=20,rotate=60]{\i};
+        }
+        \node at (20, -30) {Ports};
+        \node at (-4,150) [rotate=90]{Frequency(Mhz)};
+        \foreach \i in {60,120,...,300}{
+            \draw (.4,\i) -- (-.4,\i) node[anchor=south,rotate=90]{\i};
+        }
+\foreach \xa/\ya/\xb/\yb in {4/300/8/274,8/274/16/234,16/234/32/234}{
+    \draw [thick, blue] (\xa,\ya/1) -- (\xb,\yb/1);
+}
+\foreach \x/\y/\a in {4/300/0,8/274/0,16/234/0,32/234/0}{
+    \FPeval{\ys}{round(\y:0)}
+    \node[blueSquare] at (\x,\y/1) [label={[inner sep=0,xshift=3pt,blue, fill=white,yshift=\a pt]0:\small \ys }] {};
+}
+
+\foreach \xa/\ya/\xb/\yb in {4/258/8/99,8/99/16/49,16/49/32/25}{
+    \draw [thick, green!70!black] (\xa,\ya/1) -- (\xb,\yb/1);
+}
+\foreach \x/\y/\a in {4/258/-16,8/99/0,16/49/0,32/25/0}{
+    \FPeval{\ys}{round(\y:0)}
+    \node[greenDiamond] at (\x,\y/1) [label={[inner sep=0,xshift=3pt,green!70!black, fill=white,yshift=\a pt]0:\small \ys }] {};
+}
+
+\foreach \xa/\ya/\xb/\yb in {4/258/8/257,8/257/16/260,16/260/32/262}{
+    \draw [thick, red] (\xa,\ya/1) -- (\xb,\yb/1);
+}
+\foreach \x/\y/\a in {4/258/-8,8/257/0,16/260/0,32/262/0}{
+    \FPeval{\ys}{round(\y:0)}
+    \node[redCircle] at (\x,\y/1) [label={[inner sep=0,xshift=3pt,red, fill=white,yshift=\a pt]0:\small \ys }] {};
+}
+
+        \node at (30,150) []{\shortstack[l]{\tikz \node[blueSquare] at (0,0) {}; XOR Memory\\
+        \tikz \node[greenDiamond] at (0,0) {}; Multi-pump Memory\\
+        \tikz \node[redCircle] at (0,0) {}; Banked Memory}};
+
+    \end{tikzpicture}

@@ -1,0 +1,13 @@
+
+\begin{tikzpicture}
+    \foreach \x/\c in {0/red,1/green,2/blue}{
+        \draw[fill=\c!50,postaction={pattern=north east lines}] (\x-.4,-.3) rectangle (\x-.2,.3);
+        \draw[fill=\c!50,postaction={pattern=north east lines}] (\x-.2,-.3) rectangle (\x,.3);
+        \draw[fill=\c!50,postaction={pattern=north east lines}] (\x,-.3) rectangle (\x+.2,.3);
+        %\draw[fill=green!50,postaction={pattern=north east lines}] (\x+.2,-.3) rectangle (\x+.4,.3);
+    }
+    \small
+    \foreach \x/\v in {-.3/0,-.1/1,.1/2,.7/3,.9/4,1.1/5,1.7/6,1.9/7,2.1/8}{
+        \node at (\x,.5){\v};
+    }
+\end{tikzpicture}

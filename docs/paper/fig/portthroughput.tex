@@ -1,0 +1,45 @@
+
+    \begin{tikzpicture}[xscale=.19,yscale=.05]
+        \tikzstyle{blueSquare}=[draw, rectangle, fill=blue, inner sep =2.5pt];
+        \tikzstyle{redCircle}=[draw, circle, fill=red, inner sep =2.1pt];
+        \tikzstyle{greenDiamond}=[draw, diamond, fill=green!70!black, inner sep =1.8pt];
+        \tikzstyle{blackTriangle}=[draw, regular polygon, regular polygon sides=3, fill=black, inner sep =1.6pt];
+        \draw [->] (0,0) -- (40,0);
+        \draw (0,0) -- (0,100);
+        \foreach \i in {4,8,16,32}{
+            \draw (\i,1) -- (\i,-1)node[anchor=20,rotate=60]{\i};
+        }
+        \node at (20, -10) {Ports};
+        \node at (-4,50) [rotate=90]{Throughput};
+        \foreach \i in {20,40,...,100}{
+            \draw (.4,\i) -- (-.4,\i) node[anchor=south,rotate=90]{\i\%};
+        }
+\foreach \xa/\ya/\xb/\yb in {4/96.5/8/93.5,8/93.5/16/87.7,16/87.7/32/72.0}{
+    \draw [thick, blue] (\xa,\ya/1) -- (\xb,\yb/1);
+}
+\foreach \x/\y/\a in {4/96.5/0,8/93.5/0,16/87.7/0,32/72.0/0}{
+    \FPeval{\ys}{round(\y:0)}
+    \node[blueSquare] at (\x,\y/1) [label={[inner sep=0,xshift=3pt,blue, fill=white,yshift=\a pt]0:\small \ys \%}] {};
+}
+
+\foreach \xa/\ya/\xb/\yb in {4/94.0/8/82.9,8/82.9/16/68.2,16/68.2/32/51.7}{
+    \draw [thick, green!70!black] (\xa,\ya/1) -- (\xb,\yb/1);
+}
+\foreach \x/\y/\a in {4/94.0/-10,8/82.9/0,16/68.2/0,32/51.7/0}{
+    \FPeval{\ys}{round(\y:0)}
+    \node[greenDiamond] at (\x,\y/1) [label={[inner sep=0,xshift=3pt,green!70!black, fill=white,yshift=\a pt]0:\small \ys \%}] {};
+}
+
+\foreach \xa/\ya/\xb/\yb in {4/100.0/8/99.0,8/99.0/16/87.0,16/87.0/32/64.0}{
+    \draw [thick, red] (\xa,\ya/1) -- (\xb,\yb/1);
+}
+\foreach \x/\y/\a in {4/100.0/10,8/99.0/0,16/87.0/-10,32/64.0/0}{
+    \FPeval{\ys}{round(\y:0)}
+    \node[redCircle] at (\x,\y/1) [label={[inner sep=0,xshift=3pt,red, fill=white,yshift=\a pt]0:\small \ys \%}] {};
+}
+
+        \node at (15,20) []{\shortstack[l]{\tikz \node[blueSquare] at (0,0) {}; Fully-connected\\
+        \tikz \node[greenDiamond] at (0,0) {}; Omega\\
+        \tikz \node[redCircle] at (0,0) {}; Estimate $1-\left(\frac{p-1}{p}\right)^{32}$}};
+
+    \end{tikzpicture}

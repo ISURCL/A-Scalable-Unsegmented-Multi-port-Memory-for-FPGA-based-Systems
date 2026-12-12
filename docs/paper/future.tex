@@ -1,0 +1,29 @@
+
+In terms of planned future work, we are currently considering four main ideas: more aggressive pipelining, better contention resolution, memory coherence, and use of dual-port RAM blocks.
+
+\subsection{Improvements in pipelining }
+Currently most of our design configurations achieve an estimated clock frequency between 200Mhz and 300Mhz. The Virtex 7 V2000T (with -2 speed grade) has a maximum achievable frequency of approximately 500Mhz. Going through the design and pipelining the critical paths should increase the maximum frequency by 100Mhz.
+
+\subsection{Better contention resolution}
+\label{sec:futurecontrol}
+Currently the arbiters in the Fully-connected multi-port memory process the FIFOs in a round robin scheme. In this scheme, processing empty FIFOs still consumes one clock cycle. Skipping empty FIFOs would improve latency and throughput \cite{f-scratch:weber}. Allowing the arbiter to skip empty FIFOs would also enable a horizontal arbitration scheme that would prevent starvation issues.
+
+Improving the contention resolution of the Omega memory has more complications. The Omega network limits the number of routes from input ports to the banks. One avenue to explore is setting the control bits of the Omega networks so that the fullest FIFO is always being processed.
+
+    \begin{figure*}
+        \center
+        \input{fig/dual_port_ram_banking.tex}
+        \caption{A banked multi-port memory using single port RAM blocks can be modified to use dual port RAM blocks by replicating the design and sharing RAM blocks.}
+        \label{fig:drambanking}
+    \end{figure*}
+\subsection{Memory Coherence}
+\label{sec:memorycoherence}
+Memory coherence is an issue with these memories because of the variable latency. For example, if port 0 sends a write request to address 42 and takes 5 clock cycles to reach the appropriate bank and port 1 sends a read request for address 42 and takes 3 clock cycles to reach the bank then the read request will retrieve old data.
+
+The Fully-connected memory can be made memory coherent by making arbiters give priority to requests sent first. This would require memory requests to be timestamped. The timestamp would need enough bits to cover the largest latency difference between two active requests. The $N-1$ compares to determine the earliest request probably need more than one clock cycle to complete, so a min-heap binary tree hardware structure can be used to pipeline the arbiter. However, this does not work in the Omega memory because of the more restrictive hardware structures used.
+
+\subsection{Use of dual-port RAM blocks}
+\label{sec:dualportbank}
+
+In either version (Fully-connected or Omega), designing an $N$-port memory as two $\frac{N}{2}$-port memories with banks connected by dual-port RAM blocks, instead of using single-port RAM blocks, can achieve superior results (\figurename~\ref{fig:drambanking}). The matching memory banks (by their index) of the two smaller designs would combine to make dual-port RAM blocks. This makes the estimated throughput and latency equal to the memory with half the number of ports in Table \ref{tbl:resources}. This also makes the estimated resource utilization twice the resource utilization of the memory with half the number of ports in Table \ref{tbl:resources}.
+For example, a small resource Fully-connected multi-port memory with 32 ports utilizing dual-port RAM blocks would use around 100K registers, 122K LUTs and 32 RAM blocks, versus 190K registers, 241K LUTs and 32 RAM blocks when only utilizing single-port RAM blocks.

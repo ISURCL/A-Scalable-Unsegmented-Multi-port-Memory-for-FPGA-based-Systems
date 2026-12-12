@@ -1,0 +1,101 @@
+    We implemented a small resource and a large resource version of each memory. The small version does not use RAM blocks for buffering, and limits linked list FIFOs and reorder queues to a depth of 64. The large version does use RAM blocks for buffering and limits these memories to a depth of 512. However, in both cases we limit the depth of the FIFOs in the fully-connected interconnect network to 32 since the number of FIFOs in it grows by $O(N^2)$.
+
+Unless otherwise specified we use a data width of 64. We set the depth of the memory to $PORTS \times 512$. This depth is where each bank is the size of 1 RAM block. A smaller depth will still cause the bank to consume a whole RAM block. A larger depth would cause the banks to consume more RAM blocks.
+
+    For synthesis we used Xilinx Synthesis Tools (XST) and targeted the Xilinx Virtex-7 V2000T. The V2000T has a relatively large number of logic blocks and RAM blocks, which helps us push the limits of these designs. These designs should also work well on Altera FPGAs, given the commonalities between the devices. Both Xilinx and Altera use a base depth of 32 for distributed RAM and a base depth of 512 for RAM blocks.
+
+    We used the ModelSim logic simulator to evaluate the throughput and latency of each configuration. The testbench used for evaluation consists of four benchmarks. Each benchmark tests the read performance of different memory access patterns: {\em sequential}, {\em random}, {\em congested}, or {\em segregated}.
+
+    The {\em sequential} benchmark begins by sending a read request to memory address 0 on each port. On the next clock cycle each port requests data from memory address 1. This continues unless a port stalls. On a stall, the memory address of that port does not increment until the memory resolves the stall.
+
+    The {\em random} benchmark begins by sending a read request to a random memory address on each port. On the next clock cycle, every port gets a new random memory address to read from. This continues until the end of the benchmark.
+
+    The {\em congested} benchmark begins by sending a read request to memory address 0 on each port. On  subsequent clock cycles, the memory address does not change. This results in all the ports attempting to access the same memory bank. The purpose of this benchmark is to demonstrate the worst-case performance for any type of multi-port memory with banking, including our designs.
+
+    The {\em segregated} benchmark begins by sending a read request to memory address $i$ on each port, where $i$ equals the index of the requested port. This address does not change on subsequent clock cycles. This results in all the banks receiving an equal number of requests. However, unlike the sequential and random benchmarks, there exists an uneven distribution of requests among all $N^2$ port to bank connections.
+
+    We calculate the throughput of a given benchmark by measuring the ratio of read requests to potential read requests. If no stalls occur, the throughput equals 100\%. We calculate the latency by measuring the number of clock cycles between the last read request and the last read response. 
+\begin{table*}
+    \center
+    \caption{Analysis of the two multi-port memory designs.}
+    \label{tbl:resources}
+\begin{threeparttable}
+\begin{tabular}{|l|l|l|l|l|l|l|l|l|l|l|}
+\hline
+&Ports & & 4 & 8 & 16 & 32 & 64 & 128 & 256 \\
+&Memory Space & &  16KB & 32KB & 64KB & 128KB & 256KB & 512KB & 1MB \\
+\hline
+\multirow{26}{*}{\tikz \node at (0,0) [rotate=90]{\shortstack{Small Resource: Linked List FIFO and\\Reorder Queue Depth set to 64}};} & & \multicolumn{8}{|c|}{Fully-connected Multi-port Memory}\\
+\cline{2-10}
+&\multirow{4}{*}{\shortstack[l]{Resource\\Utilization\\Virtex 7\\ V2000T\tnote{2}}} & Registers & 4K & 14K & 50K & 190K & 728K & \cellcolor{gray} & \cellcolor{gray} \\
+&                                                                          & LUTs      & 5.7K & 18K & 61K & 241K & 906K & \cellcolor{gray} & \cellcolor{gray} \\
+&& BlockRAM  & 4 & 8 & 16 & 32 & 64  &\cellcolor{gray}  & \cellcolor{gray} \\
+& & Clock frequency & 345Mhz & 313Mhz & 256Mhz & 273Mhz & 230Mhz   & \cellcolor{gray} & \cellcolor{gray} \\
+\cline{2-10}
+&Sequential & Throughput & 100\% & 100\% & 100\% & 100\% & 50\% & \cellcolor{gray} & \cellcolor{gray} \\
+& & Latency \tnote{1} & 16 & 20 & 36 & 64 & 128  & \cellcolor{gray} & \cellcolor{gray} \\
+&Random & Throughput & 97\% & 93\% & 88\% & 72\% & 49\% & \cellcolor{gray} & \cellcolor{gray} \\
+& & Latency \tnote{1} & 66 & 65 & 85 & 97 & 144& \cellcolor{gray} & \cellcolor{gray} \\
+&Congested & Throughput & 25\% & 13\% & 6\% & 3\% & 2\% & \cellcolor{gray} & \cellcolor{gray} \\
+& & Latency \tnote{1} & 105 & 230 & 490 & 1034 & 2780 & \cellcolor{gray} & \cellcolor{gray} \\
+&Segregated & Throughput & 100\% & 100\% & 100\% & 100\% & 100\% & \cellcolor{gray} & \cellcolor{gray} \\
+& & Latency \tnote{1} & 16 & 24 & 34 & 63 & 61 & \cellcolor{gray} & \cellcolor{gray} \\
+\cline{2-10}
+& & \multicolumn{8}{|c|}{Omega Multi-port Memory} \\
+\cline{2-10}
+&\multirow{4}{*}{\shortstack[l]{Resource\\Utilization\\Virtex 7\\ V2000T\tnote{2}}}& Registers & 3K & 9K & 22K & 53K & \cellcolor{gray} & \cellcolor{gray} & \cellcolor{gray} \\
+&                                                                      & LUTs      & 5K & 11K & 24K & 53K & \cellcolor{gray} & \cellcolor{gray} & \cellcolor{gray} \\
+&& BlockRAM  & 4 & 8 & 16 & 32 & \cellcolor{gray} & \cellcolor{gray} & \cellcolor{gray} \\
+&& Clock frequency & 258Mhz & 257Mhz & 260Mhz & 262Mhz & \cellcolor{gray} & \cellcolor{gray} & \cellcolor{gray} \\
+\cline{2-10}
+&Sequential & Throughput & 100\%  & 100\% & 100\% & 100\% & \cellcolor{gray} & \cellcolor{gray} & \cellcolor{gray} \\
+&& Latency \tnote{1} & 17 & 25 & 37 & 56 & \cellcolor{gray} & \cellcolor{gray} & \cellcolor{gray} \\
+&Random & Throughput & 94\% & 83\% & 68\% & 52\% & \cellcolor{gray} & \cellcolor{gray} & \cellcolor{gray} \\
+& & Latency \tnote{1} & 72 & 110 & 131 & 193 & \cellcolor{gray} & \cellcolor{gray} & \cellcolor{gray} \\
+&Congested & Throughput & 25\% & 13\% & 6\% & 3\% & \cellcolor{gray} & \cellcolor{gray} & \cellcolor{gray} \\
+& & Latency \tnote{1} & 250 & 462 & 786 & 1046 & \cellcolor{gray} & \cellcolor{gray} & \cellcolor{gray} \\
+&Segregated & Throughput & 25\% & 13\% & 6\% & 3\% & \cellcolor{gray} & \cellcolor{gray} & \cellcolor{gray} \\
+& & Latency \tnote{1} & 247 & 461 & 756 & 1043 & \cellcolor{gray} & \cellcolor{gray} & \cellcolor{gray} \\
+\hline
+\hline
+\multirow{26}{*}{\tikz \node at (0,0) [rotate=90]{\shortstack{Large Resource: Linked List FIFO and\\ Reorder Queue Depth set to 512}};} & & \multicolumn{8}{|c|}{Fully-connected Multi-port Memory}\\
+\cline{2-10}
+
+&\multirow{4}{*}{\shortstack[l]{Resource\\Utilization\\Virtex 7\\ V2000T\tnote{2}}}& Registers & 4.2K & 14K & 50K & 191K &  744K & \cellcolor{gray} & \cellcolor{gray} \\
+&& LUTs      & 5.3K & 17K & 60K & 241K & 928K & \cellcolor{gray} & \cellcolor{gray} \\
+&& BlockRAM  & 7 & 13 & 25 & 48 & 96 & \cellcolor{gray} & \cellcolor{gray} \\
+& & Clock frequency & 352Mhz & 315Mhz & 253Mhz & 271Mhz & 230Mhz & \cellcolor{gray} & \cellcolor{gray} \\
+\cline{2-10}
+&Sequential & Throughput & 100\% & 100\% & 100\% & 100\% & 100\% & \cellcolor{gray} & \cellcolor{gray} \\
+& & Latency \tnote{1} & 16 & 20 & 36 & 68 & 100 & \cellcolor{gray} & \cellcolor{gray} \\
+&Random & Throughput & 96\% & 95\% & 94\% & 99\% & 98\% & \cellcolor{gray} & \cellcolor{gray} \\
+& & Latency \tnote{1} & 134 & 296 & 512 & 553 & 616 & \cellcolor{gray} & \cellcolor{gray} \\
+&Congested & Throughput & 25\% & 13\% & 6\% & 3\% & 2\% & \cellcolor{gray} & \cellcolor{gray} \\
+& & Latency \tnote{1} & 105 & 231 & 491 & 1019 & 2750 & \cellcolor{gray} & \cellcolor{gray} \\
+&Segregated & Throughput & 100\% & 100\% & 100\% & 100\% & 100\% & \cellcolor{gray} & \cellcolor{gray} \\
+& & Latency \tnote{1} & 16 & 23 & 38 & 61 & 63 & \cellcolor{gray} & \cellcolor{gray} \\
+\cline{2-10}
+& & \multicolumn{8}{|c|}{Omega Multi-port Memory}\\
+\cline{2-10}
+&\multirow{4}{*}{\shortstack[l]{Resource\\Utilization\\Virtex 7\\ V2000T\tnote{2}}}& Registers & 3.0K & 8.4K & 23K & 53K & 125K & 300K & 677K \\
+&& LUTs      & 7.3K & 16K & 36K & 77K & 163K & 345K & 746K \\
+&& BlockRAM  & 9 & 17 & 32 & 65 & 129 & 257 & 513 \\
+& & Clock frequency & 234Mhz & 234Mhz & 230Mhz & 230Mhz & 225Mhz & 202Mhz & 175Mhz    \\
+\cline{2-10}
+&Sequential & Throughput & 100\% & 100\% & 100\% & 100\% & 100\% & 100\% & 100\% \\
+& & Latency \tnote{1} & 17 & 25 & 37 & 57 & 93 & 161 & 293 \\
+&Random & Throughput & 100\% & 99\% & 96\% & 89\% & 78\% & 63\% & 48\% \\
+& & Latency \tnote{1} & 312 & 580 & 566 & 751 & 1182 & 1397 & 2072 \\
+&Congested & Throughput & 25\% & 13\% & 6\% & 3\% & 2\% & 1\% & 0.4\% \\
+& & Latency \tnote{1} & 2040 & 4046 & 7954 & 15351 & 28698 & 49182 & 65556 \\
+&Segregated & Throughput & 25\% & 13\% & 6\% & 3\% & 2\% & 1\% & 0.4\% \\
+& & Latency \tnote{1} & 2037 & 4039 & 79530 & 15331 & 28593 & 49174 & 65388 \\
+\hline
+\end{tabular}
+\begin{tablenotes}
+\item[1] This measures the number of clock cycles between the end of the benchmark and when the last response of the last request gets received. In the worst case scenario several FIFOs queue data that has to wait for access to the same bank.
+\item[2] This particular chip has 2.4M registers, 1.2M LUTs and 1.3K RAM blocks.
+\end{tablenotes}
+\end{threeparttable}
+\end{table*}
+

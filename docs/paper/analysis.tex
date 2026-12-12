@@ -1,0 +1,50 @@
+\begin{figure}[t]
+    \center
+    \input{fig/portresources.tex}
+    \caption{The effect of varying the number of ports on FPGA resource utilization (area) on the small resource memories. The Fully-connected memory grows by approximately $N^2$ and the Omega memory grows almost linearly.}
+    \label{fig:portresources}
+\end{figure}
+
+\begin{figure}[t]
+    \center
+    \input{fig/portthroughput.tex}
+    \caption{The effect of varying the number of ports on throughput of the random memory access benchmark on the small resource memories.}
+    \label{fig:portthroughput}
+\end{figure}
+
+
+We present most of our results of different memory configurations in Table \ref{tbl:resources}. We also use graphs in \figurename~\ref{fig:portresources}, \ref{fig:portthroughput}, \ref{fig:reorderthroughput}, and \ref{fig:width}. From a quick analysis of the results we can confirm several expected outcomes. The Omega memory uses fewer FPGA resources than the Fully-connected memory, particularly for memories with more ports. The Fully-connected memory achieves better throughput particularly for the segregated benchmark. We further analyze the effect of varying the number of ports, the depth of the buffering structures, and the bit width of the data.
+\subsection{Varying the number of ports}
+In terms of area, \figurename~\ref{fig:portresources} shows the effect on FPGA logic resources due to varying the number of ports. As expected, the Fully-connected memory consumes resources at a rate of approximately $O(N^2)$. The Omega memory consumes resources at a slower rate of approximately $O(NlogN)$. At 8 ports, the Fully-connected memory consumes 50\% more resources than the Omega memory, and either design is viable on the target device. However, as the number of ports are increased, the Fully-connected memory runs out of resources quicker than the Omega memory. Table \ref{tbl:resources} grays the cells reporting the performance of the Fully-connected memory with 128 and 256 ports, because the Fully-connected memory for these configurations uses more than the available amount of resources on the Virtex-7 V2000T. The Omega memory does not reach this limit until it has more than 256 ports.
+
+In terms of throughput, \figurename~\ref{fig:portthroughput} shows that increasing the number of ports decreases throughput, and Table~\ref{tbl:resources} shows increasing the number of ports increases latency. As expected, throughput decreases a little faster for the Omega memory. In both memories the latency grows almost linearly with the number of ports, because of the round robin contention resolution scheme in both. On average it takes $\frac{N}{2}$ clock cycles to start processing the first memory request.
+
+\subsection{Varying the buffer depth} Increasing the buffer depth, i.e. the reorder queue depth and the linked list FIFO depth, increases the throughput of the memories. \figurename~\ref{fig:reorderthroughput} shows that the throughput increases by around $O(1-(\frac{p-1}{p})^\frac{N}{2})$, where $p$ equals the number of ports and $N$ equals the buffer depth. $1-(\frac{p-1}{p})^\frac{N}{2}$ equals the probability that at least one of the last $\frac{N}{2}$ memory requests requested data on bank0 (or any specific bank). This approximately equals the probability that the next FIFO in the round robin has at least one message.
+
+
+
+
+\begin{figure}[t]
+    \center
+    \input{fig/reorderthroughput.tex}
+    \caption{The effect of varying the depth of the linked list FIFOs and reorder queues on throughput of the random memory access benchmark (using 8-port memories).}
+    \label{fig:reorderthroughput}
+\end{figure}
+
+The buffer depth imposes a hard limit on the number of ports the Omega memory has. The Omega memory must have a buffer depth larger than the number of ports, because of the empty slots required in the linked list FIFOs. Table \ref{tbl:resources} grays out the cells reporting the performance of the small resource Omega multi-port memory, which have 64, 128, or 256 ports, because the linked list FIFOs have a depth of 64.
+
+The Fully-connected memory does not share this restriction, however, an interesting anomaly occurs in the same situation. Table~\ref{tbl:resources} shows that the sequential throughput of the small resource Fully-connected memory with 64 ports equals 50\%. In this case, the messages wait 64 clock cycles to pass through the first interconnect network and then another 64 clock cycles to pass through the second. This happens because messages keep arriving at the FIFO the arbiter had just finished processing, similar to arriving at a bus stop just as the bus leaves. Since the reorder queue only allows 64 in flight messages, the 128 clock cycle latency only allows for 50\% throughput. The problem disappears when the reorder queue is of size 128 or greater.
+
+Increasing the buffer depth increases the latency. The buffers fill up over time as they attempt to prevent the memory from stalling. Full buffers means latency increases by the depth of the buffer. So in benchmarks with contention, the latency increases linearly with the buffer depth.
+
+Increasing the buffer depth increases FPGA utilization. The increase in buffer depth affects the Omega memory more since the Fully-connected memory does not have linked list FIFOs. If we use RAM blocks for buffers, any depth less than 512 results in using approximately the same number of resources. Consequently in this configuration we only implement FIFO depths of 64 and 512. Unsurprisingly, if buffers consist entirely of distributed RAMs (LUT resources), FPGA utilization increases linearly with the buffer depth.
+
+\subsection{Varying the data bit width} Data width only effects resource utilization. As Fig.~\ref{fig:width} shows, FPGA utilization scales linearly with the data bit width. However, bit width does effect throughput when measuring by bytes per second instead of by percentage. The bytes per second measurement equals $PERCENT\_THROUGHPUT \times PORT\_COUNT \times BIT\_WIDTH \times CLOCK\_FREQUENCY$. For example, the throughput on the random benchmark of the Omega memory with 256 ports is 172 GB/s.
+
+\begin{figure}[t]
+    \center
+    \input{fig/width.tex}
+    \caption{The effect of varying the bit-width of the memory on FPGA resource utilization.}
+    \label{fig:width}
+\end{figure}
+

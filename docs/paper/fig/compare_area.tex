@@ -1,0 +1,49 @@
+
+    \begin{tikzpicture}[xscale=.19,yscale=.05]
+        \clip (-6,-16) rectangle (41,111);
+        \tikzstyle{blueSquare}=[draw, rectangle, fill=blue, inner sep =2.5pt];
+        \tikzstyle{redCircle}=[draw, circle, fill=red, inner sep =2.1pt];
+        \tikzstyle{greenDiamond}=[draw, diamond, fill=green!70!black, inner sep =1.8pt];
+        \tikzstyle{blackTriangle}=[draw, regular polygon, regular polygon sides=3, fill=black, inner sep =1.6pt];
+        \draw [->] (0,0) -- (40,0);
+        \draw [->] (0,0) -- (0,110);
+        \foreach \i in {4,8,16,32}{
+            \draw (\i,1) -- (\i,-1)node[anchor=20,rotate=60]{\i};
+        }
+        \node at (20, -10) {Ports};
+        \node at (-4,50) [rotate=90]{RAM blocks};
+        \foreach \i in {20,40,...,100}{
+            \draw (.4,\i) -- (-.4,\i) node[anchor=south,rotate=90]{\i};
+        }
+\foreach \xa/\ya/\xb/\yb in {4/16/8/64,8/64/16/256,16/256/32/256}{
+    \draw [thick, blue] (\xa,\ya/1) -- (\xb,\yb/1);
+}
+\foreach \x/\y/\a in {4/16/0,8/64/0,16/256/0,32/256/0}{
+    \FPeval{\ys}{round(\y:0)}
+    \node[blueSquare] at (\x,\y/1) [label={[inner sep=0,xshift=3pt,blue, fill=white,yshift=\a pt]0:\small \ys }] {};
+}
+
+\draw[->,blue,thick] (16,100)node[fill=white]{256} -- (16,110);
+\draw[->,blue,thick] (32,100)node[fill=white]{1024} -- (32,110);
+
+\foreach \xa/\ya/\xb/\yb in {4/2/8/2,8/2/16/2,16/2/32/2}{
+    \draw [thick, green!70!black] (\xa,\ya/1) -- (\xb,\yb/1);
+}
+\foreach \x/\y/\a in {4/2/1,8/2/1,16/2/1,32/2/1}{
+    \FPeval{\ys}{round(\y:0)}
+    \node[greenDiamond] at (\x,\y/1) [label={[inner sep=0,xshift=3pt,green!70!black, fill=white,yshift=\a pt]0:\small \ys }] {};
+}
+
+\foreach \xa/\ya/\xb/\yb in {4/4/8/8,8/8/16/16,16/16/32/32}{
+    \draw [thick, red] (\xa,\ya/1) -- (\xb,\yb/1);
+}
+\foreach \x/\y/\a in {4/4/5,8/8/0,16/16/0,32/32/0}{
+    \FPeval{\ys}{round(\y:0)}
+    \node[redCircle] at (\x,\y/1) [label={[inner sep=0,xshift=3pt,red, fill=white,yshift=\a pt]0:\small \ys }] {};
+}
+
+        \node at (30,65) []{\shortstack[l]{\tikz \node[blueSquare] at (0,0) {}; XOR Memory\\
+        \tikz \node[greenDiamond] at (0,0) {}; Multi-pump Memory\\
+        \tikz \node[redCircle] at (0,0) {}; Banked Memory}};
+
+    \end{tikzpicture}

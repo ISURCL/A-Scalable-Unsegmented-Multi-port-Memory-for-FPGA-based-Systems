@@ -12,3 +12,12 @@ work/
 transcript
 *.swp
 *.swo
+*.aux
+*.bbl
+*.blg
+*.dvi
+*.out
+*.ps
+*.fls
+*.fdb_latexmk
+*.synctex.gz

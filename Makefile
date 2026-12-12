@@ -20,7 +20,7 @@ RTL_FC     := $(RTL_COMMON) rtl/std_fifo.sv rtl/arbiter.sv rtl/cross_bar.sv rtl/
 VERILATOR_LINT_FLAGS := --lint-only -Wall -Irtl
 VERILATOR_SIM_FLAGS  := --binary --timing -Wall -j 0 -Wno-fatal -Irtl
 
-.PHONY: all lint unit test test-omega test-fc test-matrix bench bench-omega bench-fc synth-yosys synth-vivado clean
+.PHONY: all lint unit test test-omega test-fc test-matrix bench bench-omega bench-fc synth-yosys synth-vivado paper clean
 
 all: lint unit test
 
@@ -104,5 +104,10 @@ synth-vivado:
 	vivado -mode batch -nojournal -nolog -source synth/vivado.tcl -tclargs \
 		$(TOP) $(PART) $(PORTS) $(WIDTH) $(FRAGMENT_DEPTH) $(REORDER_DEPTH) $(if $(filter omega_multi_port_memory,$(TOP)),$(FIFO_DEPTH),$(FC_FIFO_DEPTH)) $(BUILD_DIR)/vivado_$(TOP)
 
+paper:
+	@echo "==> Building paper PDF in docs/paper"
+	$(MAKE) -C docs/paper
+
 clean:
 	rm -rf $(BUILD_DIR) obj_dir vivado *.vcd *.vvp *.csv *.jou *.log *.str .Xil work transcript
+	$(MAKE) -C docs/paper clean

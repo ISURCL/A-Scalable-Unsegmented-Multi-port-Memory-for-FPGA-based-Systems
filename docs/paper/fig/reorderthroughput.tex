@@ -1,0 +1,45 @@
+
+    \begin{tikzpicture}[xscale=.19,yscale=.06]
+        \tikzstyle{blueSquare}=[draw, rectangle, fill=blue, inner sep =2.5pt];
+        \tikzstyle{redCircle}=[draw, circle, fill=red, inner sep =2.1pt];
+        \tikzstyle{greenDiamond}=[draw, diamond, fill=green!70!black, inner sep =1.8pt];
+        \tikzstyle{blackTriangle}=[draw, regular polygon, regular polygon sides=3, fill=black, inner sep =1.6pt];
+        \draw [->] (0,0) -- (40,0);
+        \draw (0,0) -- (0,100);
+        \foreach \i in {4,8,16,32}{
+            \FPeval{\r}{round(\i*4:0)}
+            \draw (\i,1) -- (\i,-1)node[anchor=20,rotate=60]{\r};
+        }
+        \node at (20, -15) {Reorder Queue and Linked List FIFO Depth};
+        \node at (-4,50) [rotate=90]{Throughput};
+        \foreach \i in {20,40,...,100}{
+            \draw (.4,\i) -- (-.4,\i) node[anchor=south,rotate=90]{\i\%};
+        }
+\foreach \xa/\ya/\xb/\yb in {4/64.0/8/84.0,8/84.0/16/93.4,16/93.4/32/97.2}{
+    \draw [thick, blue] (\xa,\ya/1) -- (\xb,\yb/1);
+}
+
+\foreach \xa/\ya/\xb/\yb in {4/50.8/8/69.5,8/69.5/16/82.9,16/82.9/32/91.6}{
+    \draw [thick, green!70!black] (\xa,\ya/1) -- (\xb,\yb/1);
+}
+\foreach \x/\y/\a in {4/50.8/0,8/69.5/0,16/82.9/0,32/91.6/0}{
+    \FPeval{\ys}{round(\y:0)}
+    \node[greenDiamond] at (\x,\y/1) [label={[inner sep=0,xshift=3pt,green!70!black, fill=white,yshift=\a pt]0:\small \ys \%}] {};
+}
+\foreach \x/\y/\a in {4/64.0/-7,8/84.0/0,16/93.4/0,32/97.2/-2}{
+    \FPeval{\ys}{round(\y:0)}
+    \node[blueSquare] at (\x,\y/1) [label={[inner sep=0,xshift=3pt,blue, fill=white,yshift=\a pt]0:\small \ys \%}] {};
+}
+
+\foreach \xa/\ya/\xb/\yb in {4/65.6/8/88.2,8/88.2/16/98.6,16/98.6/32/100.0}{
+    \draw [thick, red] (\xa,\ya/1) -- (\xb,\yb/1);
+}
+\foreach \x/\y/\a in {4/65.6/0,8/88.2/0,16/98.6/0,32/100/2}{
+    \FPeval{\ys}{round(\y:0)}
+    \node[redCircle] at (\x,\y/1) [label={[inner sep=0,xshift=3pt,red, fill=white,yshift=\a pt]0:\small \ys \%}] {};
+}
+        \node at (30,20) []{\shortstack[l]{\tikz \node[blueSquare] at (0,0) {}; Fully-connected\\
+            \tikz \node[greenDiamond] at (0,0) {}; Omega\\
+            \tikz \node[redCircle] at (0,0) {}; Estimate $1-\left(\frac{8-1}{8}\right)^{\frac{N}{2}}$}
+        };
+    \end{tikzpicture}

@@ -1,0 +1,178 @@
+
+
+As previously mentioned we implemented two different memory designs, hereafter referred to as the {\it Fully-connected} and {\it Omega} multi-port memories. As will be further demonstrated in Section~\ref{sec:analysis}, a key differentiator is that the Fully-connected memory has better throughput, while the Omega memory scales better in terms of resource usage. However, both memories share common characteristics. Both designs use single-port RAM blocks for the memory banks, and utilize reorder queues. Also, both utilize a network structure for routing between ports and banks, and buffer requests to resolve contention.
+
+\begin{figure}
+    \input{fig/compare_area.tex}
+    \caption{RAM block usage for XOR, multi-pumped and banked memories as the number of ports is varied. We used the results of our Omega memory in Table \ref{tbl:resources} for the banked memory. In this figure we use the minimum number of block RAMs for each internal memory, which is 1 except in the multi-pump memory where it is 2. This results in the memories having different depths. The XOR memory has a depth of 512 (4KB memory space). The multi-pump memory has a depth of 1024 (8KB memory space). And the Banked memory has a depth equal to 512 times the number of ports (16KB to 128KB memory space).}
+    \label{fig:compbram}
+\end{figure}
+    \begin{figure}
+        \center
+        \input{fig/standard.tex}
+        \caption{In the Fully-connected multi-port memory all the buffering occurs in the fully-connected interconnect networks.}
+        \label{fig:fullmemory}
+    \end{figure}
+\subsection{Fully-connected Multi-port Memory}
+    The Fully-connected multi-port memory (\figurename~\ref{fig:fullmemory}) received its name because it uses fully-connected interconnect networks. The first of two fully-connected networks routes requests from the input ports to the banks. The second routes read responses from the banks to the output ports. Compared to other networks, fully connected networks provide better contention resolution and handle uneven requests to memory banks better.
+\subsubsection{Memory Banks}
+For any banking approach, a memory with $N$ ports requires at least $N$ RAM blocks. Each RAM block holds a unique segment of the total memory space. We have multiple options to decide how to segment the memory space. The simplest option assigns the first $N^{th}$ of the address space to Bank0, the next $N^{th}$ to Bank1, and so on (\figurename~\ref{fig:sequencialaddressing}). However, this approach can easily cause bottlenecks. For example, assume all the processing elements start to read from a low address located in Bank0 and continue to sequentially increment the read addresses. All the requests would route to Bank0, necessitating multiple stalls. The interleaving memory address space that our design uses decreases the chance these specific types of bottlenecks occur (\figurename~\ref{fig:interleaving}).
+
+\begin{figure}
+    \begin{subfigure}{.49\linewidth}
+        \center
+        \input{fig/sequencial_addressing.tex}
+\caption{}
+\label{fig:sequencialaddressing}
+    \end{subfigure}
+    \begin{subfigure}{.49\linewidth}
+        \center
+        \input{fig/interleaving_addressing.tex}
+\caption{}
+\label{fig:interleaving}
+    \end{subfigure}
+    \caption{The above 2 sets of memory memory banks illustrate a simple addressing scheme and an interleaving addressing scheme. Certainly more complex addressing/hashing exists, but are beyond the scope of this paper.}
+\end{figure}
+
+\subsubsection{Fully-connected interconnect network}
+    \begin{figure}
+        \center
+        \input{fig/crossbar.tex}
+        \caption{Fully-connected interconnect network}
+        \label{fig:crossbar}
+    \end{figure}
+
+    A fully-connected interconnect network (Fig.~\ref{fig:crossbar}) consists of multiple arbiters. An arbiter routes data from several inputs to one output, and typically consist of simple FIFOs, a multiplexer, and some control logic. In Fig.~\ref{fig:crossbar}, FIFOs A0 to A3 and MUX A construct one of the four arbiters needed for a four-port fully-connected interconnect network.
+
+We use a simple round robin scheme to resolve contention. Assuming the arbiter most recently read from FIFO A0, the arbiter would continue to read from FIFO A0 until it is empty. Then, the arbiter reads from FIFO A1. Again, the arbiter continues to read from FIFO A1 until it is empty, and the cycle repeats. To reduce area and simplify the design we spend at least one clock cycle on each FIFO even if it is empty. This `vertical' control scheme limits the wasted time spent processing empty FIFOs.
+
+Generally, a $N$-by-$N$ fully-connected interconnect network consists of $N$, $N$-to-$1$ arbiters. The arbiters act independently. This independence allows for good arbitration schemes that achieve high throughput and low latency.
+Unfortunately, as the size of a fully-connected interconnect network grows, the more space the FIFOs and multiplexers require. A 8-to-1 multiplexer requires approximately twice the number of resources of a 4-to-1 multiplexer. This means the area the multiplexers require grows by around $N^2$. The number of FIFOs grows by $N^2$ as well.
+
+\subsection{Omega Multi-port Memory}
+    \begin{figure}
+        \center
+        \input{fig/omegamemory.tex}
+        \caption{In the Omega multi-port memory all the buffering occurs in the linked list FIFOs. The use of multi-stage interconnect networks, in this case Omega networks, helps reduce the area of the design.}
+        \label{fig:versionb}
+    \end{figure}
+    The Omega multi-port memory (\figurename~\ref{fig:versionb}) has hardware structures designed for scaling. Instead of using fully connected interconnect networks, area efficient Omega networks (a type of multi-stage interconnect network) route signals to and from the memory banks. In addition, this memory uses $N$ linked list FIFOs to buffer incoming requests, instead of $N^2$ FIFOs. Omega networks and linked list FIFOs pair well, because they both save logic resources. However, these structures are more restrictive than full-connected networks.
+
+\subsubsection{Omega Network}
+    \begin{figure}
+        \center
+        \input{fig/omega.tex}
+        \caption{An 8-by-8 Omega network. We turn columns ON or OFF to rotate between different routing configurations.}
+        \label{fig:omega010}
+    \end{figure}
+
+    An Omega network consists of columns of Banyan switches~\cite{f-scratch:wu,f-scratch:lawrie}. A Banyan switch synthesizes to two multiplexers. In the ON state, the switch crosses data over to the opposite output port. As an illustrative example, the second column in Fig.~\ref{fig:omega010} only contains switches in the ON state. In the OFF state, the switch passes data straight to the corresponding output port. The first and last columns in Fig.~\ref{fig:omega010} only contain switches in the OFF state.
+
+    The Omega network has features that make it attractive in a multi-port memory design. If we switch whole columns of Banyan switches ON or OFF, we can easily determine where signals route by XORing the starting port index with the bits controlling the columns. For example, in Fig.~\ref{fig:omega010}, the control bits equal $010_2$ (with the least significant bit controlling the right most column) or 2 and input port 2 ($010_2$) routes to output port 0. Not coincidentally, the same configuration routes in reverse. Input port 0 routes to output port 2 and input port 2 routes to output port 0. This means the design can use identical control bits for both the receiving and sending Omega networks.
+
+In the Omega multi-port memory design, the control for this network increments every clock cycle. As an example, input port 5 would connect to output port 5, then port 4, 7, 6, 1, 0, etc., until it cycles around again. This means each input connects to each output an equal number of times.
+
+\subsubsection{Linked List FIFO}
+\label{sec:linkedfifo}
+    \begin{figure}
+        \center
+        \begin{subfigure}{.4\linewidth}
+            \input{fig/linkedfifo1.tex}
+        \caption{Initial example}
+        \label{fig:linked0}
+    \end{subfigure}
+        \begin{subfigure}{.4\linewidth}
+            \input{fig/linkedfifo2.tex}
+        \caption{First clock cycle}
+        \label{fig:linked1}
+    \end{subfigure}
+        \begin{subfigure}{.4\linewidth}
+            \input{fig/linkedfifo3.tex}
+        \caption{Second clock cycle}
+        \label{fig:linked2}
+    \end{subfigure}
+        \begin{subfigure}{.4\linewidth}
+            \input{fig/linkedfifo4.tex}
+        \caption{Third clock cycle}
+        \label{fig:linked3}
+    \end{subfigure}
+        \caption{A linked list FIFO during 3 clock cycles of operation}
+        \label{fig:linkedfifo}
+    \end{figure}
+    The partnering hardware structure, the linked list FIFO (\figurename~\ref{fig:linkedfifo}), behaves similarly to a regular FIFO with one major exception, when data is pushed or popped the `color' of the data must be specified. Each color has its own linked list in a shared RAM block. Similar to a software linked list, there exists a free pointer that points to the beginning of the free space linked list. Linked list FIFOs have previously seen use in multi-core CPU~\cite{f-scratch:bell} and FPGA~\cite{f-scratch:nikologiannis} designs.
+
+    Due to the linking pointers, the size of the shared RAM block now needs $O(NlogN)$ space to store $N$ elements. However $logN$ grows slowly. For example, data stored in a 64-bit wide by 1024 deep RAM would need an additional 11-bit wide by 1024 deep RAM for the linking pointers. An illustrative example of the linked list FIFO is shown in in Fig.~\ref{fig:linkedfifo}, which uses a 12 deep RAM and 3 colors.
+
+    In the initial state (\figurename~\ref{fig:linked0}), the red (\tikz \draw[fill=red!50] (0,0) rectangle (.2,.2);) and blue (\tikz \draw[fill=blue!50] (0,0) rectangle (.2,.2);) FIFOs have no messages (read or write requests). The green (\tikz \draw[fill=green!50] (0,0) rectangle (.2,.2);) FIFO has 4 messages (marked as \tikz \draw[fill=green,postaction={pattern=north east lines}] (0,0) rectangle (.3,.2);). However, every FIFO reserves one empty space for the next incoming value. This limits the total available space in the linked list FIFO to $TOTAL\_DEPTH-FIFO\_COUNT$.
+
+    \begin{itemize}
+        \item On the first clock cycle (Fig.~\ref{fig:linked1}), the linked list FIFO receives a push containing a green message. The new green message gets stored in the reserved space at the tail of the green linked list. The free linked list pops one space. That space gets pushed on to the green linked list.
+
+        \item On the second clock cycle (Fig.~\ref{fig:linked2}), the linked list FIFO receives a pop for a green message. A green message gets popped from the head of the green linked list. The newly freed space gets pushed on to the free linked list.
+
+        \item On the third clock cycle (Fig.~\ref{fig:linked3}), the linked list receives a pop for a green message and a push for a red message. In this case the space that the green message was popped from gets pushed onto the red linked list. The free space linked list stays the same.
+    \end{itemize}
+
+\subsection{Reorder Queue}
+    \begin{figure}
+        \center
+        \begin{subfigure}{.32\linewidth}
+            \input{fig/reorder_example1.tex}
+            \caption{Initial example}
+            \label{fig:reorder0}
+        \end{subfigure}
+        \begin{subfigure}{.32\linewidth}
+            \input{fig/reorder_example2.tex}
+            \caption{First clock cycle}
+            \label{fig:reorder1}
+        \end{subfigure}
+        \begin{subfigure}{.32\linewidth}
+            \input{fig/reorder_example3.tex}
+            \caption{Second clock cycle}
+            \label{fig:reorder2}
+        \end{subfigure}
+        \begin{subfigure}{.32\linewidth}
+            \input{fig/reorder_example4.tex}
+
+            \caption{Third clock cycle}
+            \label{fig:reorder3}
+        \end{subfigure}
+        \begin{subfigure}{.32\linewidth}
+            \input{fig/reorder_example5.tex}
+            \caption{Fourth clock cycle}
+            \label{fig:reorder4}
+        \end{subfigure}
+        \begin{subfigure}{.32\linewidth}
+            \input{fig/reorder_example6.tex}
+            \caption{Fifth clock cycle}
+            \label{fig:reorder5}
+        \end{subfigure}
+        %\input{fig/reorder.tex}
+        \caption{Reorder queue example.}
+        \label{fig:reorder}
+    \end{figure}
+
+    The buffering in both the Fully-connected and Omega memory ensures relatively high throughput, however, this buffering causes a problem for both memories, as read responses from different banks from the same port may come back out of order. Although out of order reads do not always cause an issue, to alleviate this issue we add reorder queues (Fig.~\ref{fig:reordermemory}) to both multi-port memory designs.
+
+    A reorder queue behaves similarly to a FIFO. However, some of the messages in between the head and tail pointer exist ``in flight'' (meaning the read request has been sent to a memory bank and has not yet come back) and not at the reorder queue memory. The reorder queue keeps track of the presence of messages with a bit array (a 1-bit wide RAM).
+
+    \figurename~\ref{fig:reorder} shows an example with 5 clock cycles of operation. In the initial state (Fig.~\ref{fig:reorder0}), the reorder queue has one present message and one in flight message.
+
+    \begin{itemize}
+        \item On the first clock cycle (Fig.~\ref{fig:reorder1}), the present message at the head gets popped from the queue. A new message increments the tail, but the message remains in flight until it arrives at the reorder queue.
+
+        \item On the second clock cycle (Fig.~\ref{fig:reorder2}), a new message arrives at the reorder queue, however, it does not arrive at the head of the queue so no message can get popped.
+
+        \item On the third clock cycle (Fig.~\ref{fig:reorder3}), a message arrives at the head of the reorder queue.
+
+        \item On the fourth clock cycle (Fig.~\ref{fig:reorder4}), this message at the head of the reorder queue gets popped. If the reorder queue did not exist, the message that appeared on clock cycle 2 would have reached the output first even though it was sent later.
+
+        \item On the fifth clock cycle (\figurename~\ref{fig:reorder5}), a message arrives.
+    \end{itemize}
+
+    \begin{figure}
+        \center
+        \input{fig/reordermemory.tex}
+        \caption{A reorder queue tags incoming read requests with an ID (which is the address into the reorder queue memory) this allows the reorder queue to correct the order of the read responses.}
+        \label{fig:reordermemory}
+    \end{figure}
