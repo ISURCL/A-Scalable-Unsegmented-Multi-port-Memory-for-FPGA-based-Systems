@@ -246,11 +246,10 @@ make bench PORTS=8 REORDER_DEPTH=64 FIFO_DEPTH=64
 If you use this work in research, please cite:
 
 ```bibtex
-@inproceedings{townsend2015scalable,
-  title     = {A Scalable Unsegmented Multi-port Memory for FPGA-based Systems},
-  author    = {Townsend, Kevin R. and Attia, Osama G. and Jones, Phillip H. and Zambreno, Joseph},
-  booktitle = {International Journal of Reconfigurable Computing (IJRC)},
-  institution = {Iowa State University, Reconfigurable Computing Laboratory},
-  year      = {2015}
+@article{Townsend_A_Scalable_Unsegmented_2015,
+  author = {Townsend, Kevin R. and Attia, Osama G. and Jones, Phillip H. and Zambreno, Joseph},
+  journal = {International Journal of Reconfigurable Computing},
+  title = {{A Scalable Unsegmented Multi-port Memory for FPGA-based Systems}},
+  year = {2015}
 }
 ```
