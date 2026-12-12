@@ -1,0 +1,14 @@
+build/
+obj_dir/
+vivado/
+*.vcd
+*.vvp
+*.csv
+*.jou
+*.log
+*.str
+.Xil/
+work/
+transcript
+*.swp
+*.swo
